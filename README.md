@@ -148,6 +148,18 @@ All on one laptop with mock providers. Full tables and how to rerun them: [docs/
 
 The last row is my favorite. The clever router earns its place when things break. On a calm day, a simple rule does as well or better.
 
+## How it is tested
+
+360 tests, with 100% coverage of `src/` enforced in CI. Every push also runs an end-to-end smoke test in the local Workers runtime.
+
+| Layer            | What it proves                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Billing          | 100 parallel requests on a nearly empty balance never overdraw it. A retry is never charged twice                                                                                                |
+| Failures         | Outages, latency spikes, 429 storms, stalled and broken streams, clients that leave, a database that is down                                                                                     |
+| Provider formats | The OpenAI and Anthropic adapters are checked against the stream formats in the official API docs                                                                                                |
+| Live model       | `openai/gpt-6-luna` through the gateway: JSON, streaming, reasoning, JSON schema, a disconnect and a token limit ([results](docs/benchmarks.md#real-model-check)). Anthropic has no live run yet |
+| Load             | 50 users streaming through a provider outage: 4,064 requests, 0 failed                                                                                                                           |
+
 ## Break it yourself
 
 ```bash
@@ -204,13 +216,33 @@ Dashboards: `docker compose up -d grafana`, then http://localhost:3300. They are
 
 ## What it does not do
 
-- **Real providers are barely tested.** `openai/gpt-6-luna` passed six short requests from a local gateway ([results](docs/benchmarks.md#real-model-check)). The Anthropic endpoint has never been called.
-- **One object serves everything.** Enough for a project like this. [scaling.md](docs/scaling.md) has the way out.
+- **One object serves everything.** That sets the ceiling on throughput. [scaling.md](docs/scaling.md) has the way out.
 - **Chat only.** No embeddings, images or batch.
 
 ## How this was built
 
-Built with Claude Code. I set the scope, the design and the trade-offs, and reviewed the results. Claude Code wrote most of the code and docs.
+With coding agents, in [Claude Code](https://claude.com/claude-code). I set the scope, the design and the trade-offs, and approved each step that mattered. The agents wrote most of the code and docs. The work ran as a loop:
+
+```mermaid
+flowchart LR
+  A[Plan] --> B[Ground]
+  B --> C[Build]
+  C --> D[Verify]
+  D -- fails --> C
+  D --> E[Review]
+  E -- findings --> C
+  E --> F[Try for real]
+  F -- surprises --> C
+  F --> G[Ship]
+```
+
+1. **Plan.** The agent proposes a design and asks questions. Large changes start only after I approve the plan. The trade-offs are in [decisions.md](docs/decisions.md), each with the option not taken.
+2. **Ground.** Before relying on a platform limit, a price or an API, agents read the current official docs instead of trusting the model's memory.
+3. **Build in parallel.** Independent parts go to separate agents. Stream recovery and the background jobs were each built in their own git worktree, then merged.
+4. **Verify by machine.** Types, lint, tests and the coverage gate decide if a change is done, not the agent's word for it.
+5. **Review with fresh eyes.** Reviewer agents start without the author's context and look for what breaks. Reviews found a deadlock, a tokenizer crash and an idempotency bug that the tests had missed.
+6. **Try it for real.** Experiments take providers down under load. The live OpenAI run showed that streams cut by the client were charged too little, which is now fixed and has a test.
+7. **Ship with a human in the loop.** Agents do not push, deploy or spend money on their own. Each of those needs my yes.
 
 ## License
 
