@@ -7,10 +7,10 @@ beforeAll(async () => {
     undefined,
     {},
     {
-      firstTokenDeadlineMs: 150,
-      attemptTimeoutMs: 150,
-      stallTimeoutMs: 120,
-      breaker: { cooldownMs: 150 },
+      firstTokenDeadlineMs: 450,
+      attemptTimeoutMs: 450,
+      stallTimeoutMs: 360,
+      breaker: { cooldownMs: 450 },
       concurrency: { initial: 2 },
     },
   );
@@ -37,7 +37,7 @@ test("provider outage: breaker opens, traffic moves, then recovers through half-
   expect(h.router.weight("mock-a/mock-chat")).toBe(0);
 
   h.control("mock-a", { down: false });
-  await sleep(160);
+  await sleep(480);
   expect(h.gate.breaker.state("mock-a/mock-chat")).toBe("half_open");
   h.router.tick();
   expect(h.router.weight("mock-a/mock-chat")).toBeCloseTo(h.router.cfg.floor);
@@ -49,20 +49,20 @@ test("provider outage: breaker opens, traffic moves, then recovers through half-
 test("a failed recovery probe reopens the breaker with a longer cooldown", async () => {
   h.control("mock-a", { down: true });
   for (let i = 0; i < 5; i++) await ask();
-  await sleep(160);
+  await sleep(480);
   await ask();
   expect(h.gate.breaker.state("mock-a/mock-chat")).toBe("open");
-  expect(h.transitions.filter((t) => t.to === "open").map((t) => t.cooldownMs)).toEqual([150, 300]);
+  expect(h.transitions.filter((t) => t.to === "open").map((t) => t.cooldownMs)).toEqual([450, 900]);
 });
 
 test("latency spike: first-token deadline cancels the slow attempt and fails over", async () => {
-  h.control("mock-a", { ttftMs: 600 });
+  h.control("mock-a", { ttftMs: 1800 });
   const t0 = Date.now();
   const res = await ask({ stream: true, stream_options: { include_usage: true } });
   const { chunks, text } = await readSse(res);
   expect(chunks[0]!.provider).toBe("mock-b");
   expect(text).toBe(EXPECTED_TEXT);
-  expect(Date.now() - t0).toBeLessThan(500);
+  expect(Date.now() - t0).toBeLessThan(1500);
   const [slow, ok] = h.records[0]!.attempts;
   expect(slow).toMatchObject({ provider: "mock-a", status: "timeout", errorCode: "first_token_timeout", ambiguous: true });
   expect(ok).toMatchObject({ provider: "mock-b", status: "success" });
@@ -70,7 +70,7 @@ test("latency spike: first-token deadline cancels the slow attempt and fails ove
 });
 
 test("non-streaming attempt timeout fails over too", async () => {
-  h.control("mock-a", { ttftMs: 600 });
+  h.control("mock-a", { ttftMs: 1800 });
   const res = await ask();
   expect(((await res.json()) as any).provider).toBe("mock-b");
   expect(h.records[0]!.attempts[0]).toMatchObject({ status: "timeout", errorCode: "upstream_timeout" });
@@ -99,7 +99,7 @@ test("stalled stream: detected, ended with an error, upstream cancelled, never r
   h.control("mock-a", { stallAfterTokens: 3 });
   const t0 = Date.now();
   const { chunks, text, done } = await readSse(await ask({ stream: true, stream_options: { include_usage: true } }));
-  expect(Date.now() - t0).toBeLessThan(600);
+  expect(Date.now() - t0).toBeLessThan(1800);
   expect(text).toBe("w0 w1 w2 ");
   expect(chunks.at(-2)).toMatchObject({ error: { code: "upstream_stream_stalled" } });
   expect(chunks.at(-1)!.usage).toMatchObject({ completion_tokens: 3, estimated: true });
@@ -114,16 +114,16 @@ test("total deadline ends a long stream", async () => {
   h.control("mock-a", { outputTokens: 2000, tokensPerSec: 100 });
   const t0 = Date.now();
   const { chunks, done } = await readSse(
-    await ask({ stream: true, stream_options: { include_usage: true } }, { "x-request-timeout-ms": "200" }),
+    await ask({ stream: true, stream_options: { include_usage: true } }, { "x-request-timeout-ms": "600" }),
   );
-  expect(Date.now() - t0).toBeLessThan(600);
+  expect(Date.now() - t0).toBeLessThan(1800);
   expect(chunks.at(-2)!.error!.code).toBe("deadline_exceeded");
   expect(done).toBe(true);
   await expect.poll(() => h.stats("mock-a").active).toBe(0);
 });
 
 test("deadline before any output returns 504", async () => {
-  for (const p of ["mock-a", "mock-b"]) h.control(p, { ttftMs: 600 });
+  for (const p of ["mock-a", "mock-b"]) h.control(p, { ttftMs: 1800 });
   const res = await ask({ stream: true, stream_options: { include_usage: true } }, { "x-request-timeout-ms": "80" });
   expect(res.status).toBe(504);
   expect(((await res.json()) as any).error.code).toBe("deadline_exceeded");
