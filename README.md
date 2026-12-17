@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/nicolqs/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolqs/llm-gateway/actions/workflows/ci.yml)
 
-A personal project to understand how LLM gateways work, by building one.
+A deep dive into the engineering behind LLM gateways: routing, failover, streaming and exact billing, designed and built end to end.
 
 **[Interactive diagrams](https://nicolqs.github.io/llm-gateway/)** · [Design](docs/design.md) · [API](docs/api.md) · [Benchmarks](docs/benchmarks.md)
 
@@ -10,7 +10,7 @@ Services like OpenRouter put one API in front of many model providers. It looks 
 
 This repo is my answer in code: one OpenAI-compatible API over several providers, with routing, failover, streaming, rate limits and exact billing. It runs on one laptop with mock providers, so you need no API keys and spend nothing. It can also run on the free plans of Cloudflare and Neon.
 
-It is a learning project, not a product.
+I built it to sharpen my skills in distributed systems and AI infrastructure. It is an engineering study, not a hosted product.
 
 ## Try it
 
