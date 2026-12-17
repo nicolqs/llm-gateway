@@ -1,0 +1,76 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: gateway
+    folder: LLM Gateway
+    interval: 1m
+    rules:
+      - uid: failed-requests
+        title: "More than 5% of requests failed in the last 15 minutes"
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: postgres
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              rawSql: >-
+                SELECT COALESCE(AVG((outcome <> 'success')::int), 0)::float8 AS value FROM requests WHERE created_at > (EXTRACT(EPOCH FROM now()) - 900) * 1000 AND outcome IS NOT NULL AND outcome <> 'client_disconnect' HAVING COUNT(*) >= 20
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0.05] } }]
+      - uid: stuck-holds
+        title: "Credit is held past its expiry by more than 75 minutes: the hourly job is not running"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: postgres
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              rawSql: >-
+                SELECT COUNT(*)::float8 AS value FROM reservations WHERE status = 'held' AND expires_at < (EXTRACT(EPOCH FROM now()) - 4500) * 1000
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0] } }]
+      - uid: billing-discrepancy
+        title: "A billing discrepancy was recorded in the last hour"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: postgres
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              rawSql: >-
+                SELECT COUNT(*)::float8 AS value FROM billing_discrepancies WHERE created_at > (EXTRACT(EPOCH FROM now()) - 3600) * 1000
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0] } }]

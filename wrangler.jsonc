@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "llm-gateway",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "request_signal_passthrough"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "GATEWAY", "class_name": "Gateway" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Gateway"] }],
+  // An expired hold is released by the hourly job, so a stuck one lasts up to 75 minutes.
+  "triggers": { "crons": ["0 * * * *"] },
+  "queues": {
+    "producers": [{ "binding": "SETTLE_QUEUE", "queue": "llm-gateway-settle" }],
+    "consumers": [{ "queue": "llm-gateway-settle", "max_batch_size": 10, "max_retries": 100, "retry_delay": 300 }]
+  },
+  "services": [{ "binding": "MOCK", "service": "llm-gateway-mock-provider" }],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "7959b64b29fc4029bb8909cb12a43e18",
+      "localConnectionString": "postgres://gateway:gateway@localhost:5432/gateway"
+    }
+  ]
+}

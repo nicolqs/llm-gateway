@@ -1,0 +1,8 @@
+{"id":"arith-1","messages":[{"role":"user","content":"What is 17 + 25? Answer with the number only."}],"checks":[{"type":"exact","value":"42"}]}
+{"id":"arith-2","messages":[{"role":"user","content":"What is 9 * 8? Answer with the number only."}],"checks":[{"type":"exact","value":"72"}]}
+{"id":"capital-1","messages":[{"role":"user","content":"What is the capital of France? One word."}],"checks":[{"type":"contains","value":"paris"}]}
+{"id":"capital-2","messages":[{"role":"user","content":"What is the capital of Japan? One word."}],"checks":[{"type":"contains","value":"tokyo"}]}
+{"id":"json-1","messages":[{"role":"user","content":"Return a JSON object with keys name and age for a 30 year old named Ana."}],"response_format":{"type":"json_object"},"checks":[{"type":"json_keys","value":["name","age"]}]}
+{"id":"json-2","messages":[{"role":"user","content":"Return a JSON object with keys city and country for Lisbon."}],"response_format":{"type":"json_object"},"checks":[{"type":"json_keys","value":["city","country"]}]}
+{"id":"format-1","messages":[{"role":"user","content":"Give an ISO date (YYYY-MM-DD) for the first day of 2026. Date only."}],"checks":[{"type":"regex","value":"^2026-01-01$"}]}
+{"id":"extract-1","messages":[{"role":"user","content":"Extract the email from: 'contact ops@acme.io today'. Email only."}],"checks":[{"type":"exact","value":"ops@acme.io"}]}

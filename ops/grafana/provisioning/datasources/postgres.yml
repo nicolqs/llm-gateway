@@ -1,0 +1,16 @@
+apiVersion: 1
+datasources:
+  - name: Postgres
+    uid: postgres
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: $PG_HOST
+    user: $PG_USER
+    isDefault: true
+    jsonData:
+      database: $PG_DATABASE
+      sslmode: $PG_SSLMODE
+      postgresVersion: 1500
+      maxOpenConns: 4
+    secureJsonData:
+      password: $PG_PASSWORD

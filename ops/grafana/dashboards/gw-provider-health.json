@@ -1,0 +1,213 @@
+{
+  "uid": "gw-provider-health",
+  "title": "Provider health",
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "tags": [
+    "llm-gateway"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Attempts by endpoint and status",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(started_at / 1000, $__interval), endpoint_id || ' ' || status AS metric, COUNT(*) AS value FROM attempts WHERE $__unixEpochFilter(started_at / 1000) AND TRUE GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Failed attempts by error code",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(started_at / 1000, $__interval), endpoint_id || ' ' || COALESCE(error_code, 'none') AS metric, COUNT(*) AS value FROM attempts WHERE $__unixEpochFilter(started_at / 1000) AND status <> 'success' GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Success ratio by endpoint",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(started_at / 1000, $__interval), endpoint_id AS metric, AVG((status = 'success')::int) AS value FROM attempts WHERE $__unixEpochFilter(started_at / 1000) AND status NOT IN ('cancelled', 'rejected') GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Upstream time to first token, p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(started_at / 1000, $__interval), endpoint_id AS metric, percentile_cont(0.95) WITHIN GROUP (ORDER BY ttft_ms) AS value FROM attempts WHERE $__unixEpochFilter(started_at / 1000) AND ttft_ms IS NOT NULL GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Output tokens per second, p50",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(started_at / 1000, $__interval), endpoint_id AS metric, percentile_cont(0.5) WITHIN GROUP (ORDER BY output_tokens * 1000.0 / (duration_ms - ttft_ms)) AS value FROM attempts WHERE $__unixEpochFilter(started_at / 1000) AND status = 'success' AND duration_ms > ttft_ms GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Share of served requests",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT time, metric, value / SUM(value) OVER (PARTITION BY time) AS value FROM (SELECT $__unixEpochGroupAlias(created_at / 1000, $__interval), endpoint_id AS metric, COUNT(*) AS value FROM usage_events WHERE $__unixEpochFilter(created_at / 1000) AND TRUE GROUP BY 1, 2 ORDER BY 1) t ORDER BY 1"
+        }
+      ]
+    }
+  ]
+}

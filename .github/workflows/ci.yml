@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgres://gateway:gateway@localhost:5432/gateway
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose up -d --wait postgres
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm coverage
+      - name: smoke test and evals against the Worker runtime
+        run: |
+          pnpm dev > wrangler.log 2>&1 &
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8787/readyz
+          pnpm smoke
+          export GATEWAY_KEY=$(node scripts/seed.ts evals | jq -r .apiKey)
+          EVAL_MIN_PASS=0 EVAL_OUT=/tmp/scores.json pnpm evals
+      - if: failure()
+        run: cat wrangler.log

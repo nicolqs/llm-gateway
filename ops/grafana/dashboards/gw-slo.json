@@ -1,0 +1,147 @@
+{
+  "uid": "gw-slo",
+  "title": "System SLOs",
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "tags": [
+    "llm-gateway"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requests by outcome",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(created_at / 1000, $__interval), COALESCE(outcome, status) AS metric, COUNT(*) AS value FROM requests WHERE $__unixEpochFilter(created_at / 1000) AND TRUE GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Success ratio of admitted requests",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(created_at / 1000, $__interval), 'success ratio'::text AS metric, AVG((outcome = 'success')::int) AS value FROM requests WHERE $__unixEpochFilter(created_at / 1000) AND outcome <> 'client_disconnect' GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Failed requests by error code",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(created_at / 1000, $__interval), error_code AS metric, COUNT(*) AS value FROM requests WHERE $__unixEpochFilter(created_at / 1000) AND error_code IS NOT NULL GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "End-to-end duration, p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(created_at / 1000, $__interval), model AS metric, percentile_cont(0.95) WITHIN GROUP (ORDER BY closed_at - created_at) AS value FROM requests WHERE $__unixEpochFilter(created_at / 1000) AND status = 'settled' GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    }
+  ]
+}

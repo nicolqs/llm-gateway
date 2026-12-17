@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Data
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+logs/
+*.log
+pnpm-debug.log*
+npm-debug.log*
+yarn-error.log*
+
+# Tests and profiling
+coverage/
+.vitest/
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local tools
+.archify/
+.claude/
+.cache/
+.turbo/
+experiments/evals/results/
+
+# Wrangler
+.wrangler/
+.dev.vars

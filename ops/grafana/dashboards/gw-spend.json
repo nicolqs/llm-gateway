@@ -1,0 +1,246 @@
+{
+  "uid": "gw-spend",
+  "title": "Spending",
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "tags": [
+    "llm-gateway"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Customer charges",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(usage_events.created_at / 1000, $__interval), q.model AS metric, SUM(customer_charge_micro) / 1e6 AS value FROM usage_events JOIN requests q ON q.id = request_id WHERE $__unixEpochFilter(usage_events.created_at / 1000) AND TRUE GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Provider cost",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(created_at / 1000, $__interval), endpoint_id AS metric, SUM(provider_cost_micro) / 1e6 AS value FROM usage_events WHERE $__unixEpochFilter(created_at / 1000) AND TRUE GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Output tokens",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "time_series",
+          "rawSql": "SELECT $__unixEpochGroupAlias(created_at / 1000, $__interval), endpoint_id AS metric, SUM(output_tokens) AS value FROM usage_events WHERE $__unixEpochFilter(created_at / 1000) AND TRUE GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Top accounts by charge",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT a.name, COUNT(*) AS requests, SUM(u.customer_charge_micro) / 1e6 AS usd FROM usage_events u JOIN accounts a ON a.id = u.account_id WHERE $__unixEpochFilter(u.created_at / 1000) GROUP BY a.id ORDER BY 3 DESC LIMIT 20"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Billing discrepancies",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT kind, COUNT(*) AS count FROM billing_discrepancies GROUP BY 1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Credit on hold",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 16,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT COALESCE(SUM(reserved_micro), 0) / 1e6 AS usd FROM accounts"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Holds past their expiry",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 16,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS holds FROM reservations WHERE status = 'held' AND expires_at < EXTRACT(EPOCH FROM now()) * 1000"
+        }
+      ]
+    }
+  ]
+}
