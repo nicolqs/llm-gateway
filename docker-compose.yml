@@ -1,14 +1,14 @@
 # Local tools. The gateway itself runs with `pnpm dev`. Ports are for local use only; do not expose this file as is.
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     command: ["postgres", "-c", "max_connections=300"]
     environment:
       POSTGRES_USER: gateway
       POSTGRES_PASSWORD: gateway
       POSTGRES_DB: gateway
     ports: ["127.0.0.1:5432:5432"]
-    volumes: ["postgres-data:/var/lib/postgresql"]
+    volumes: ["postgres19-data:/var/lib/postgresql"]
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "gateway", "-d", "gateway"]
       interval: 2s
@@ -42,4 +42,4 @@ services:
       API_KEY: ${API_KEY:-}
 
 volumes:
-  postgres-data:
+  postgres19-data:

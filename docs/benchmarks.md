@@ -1,6 +1,6 @@
 # Benchmarks
 
-Measured on 2026-12-16 on one Apple M4 Pro. Everything ran on that machine: the gateway in the local Workers runtime (`pnpm dev`), the mock providers, Postgres and k6. Nothing here was measured on Cloudflare or against real providers.
+Measured on 2026-12-16 on one Apple M4 Pro. Everything ran on that machine: the gateway in the local Workers runtime (`pnpm dev`), the mock providers, Postgres and k6. Nothing here was measured on Cloudflare. Only the [real model check](#real-model-check) called a real provider.
 
 ## Streaming load
 
@@ -77,3 +77,20 @@ pnpm switchback
 ```
 
 `pnpm seed` limits a key to 600 requests per minute. For more than 20 users, raise `rpm_limit` in `api_keys` or pass several keys in `API_KEYS`.
+
+## Real model check
+
+Six short requests to `openai/gpt-6-luna` through a local gateway, one run. Total charge: 67 micro-USD.
+
+| Request | Result | TTFT | Output tokens | Charge |
+|---|---|---|---|---|
+| JSON answer | 200 | - | 9 | 6 micro-USD |
+| Stream | 200 | 983 ms | 8 | 6 micro-USD |
+| Stream, high reasoning effort | 200, right answer | 837 ms | 47, of which 37 reasoning | 26 micro-USD |
+| JSON schema | 200, valid JSON | - | 15 | 12 micro-USD |
+| Client leaves mid-stream | Hold released, partial charge | 589 ms | Estimated | 5 micro-USD |
+| Stream, `max_tokens: 20` | Stops at 20, `length` | 983 ms | 20 | 12 micro-USD |
+
+- The five finished requests are charged on the token counts OpenAI reported.
+- OpenAI sends no usage for a cut stream, so the gateway counts the delivered text with `o200k_base`. The run above used the character estimate, which gave 6 tokens. For the same text `o200k_base` gives 16.
+- Not covered: cached prompts, images, slow first tokens, Anthropic.

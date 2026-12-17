@@ -56,6 +56,20 @@ const DEFAULT: Profile = {
   wordPrefix: "w",
 };
 
+interface MockBody {
+  model: string;
+  stream?: boolean;
+  stream_options?: { include_usage?: boolean };
+  logprobs?: boolean;
+  temperature?: number;
+  top_p?: number;
+  messages?: unknown;
+  tools?: unknown[];
+  max_tokens?: number;
+  max_completion_tokens?: number;
+  tool_choice?: unknown;
+}
+
 function hash(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -105,11 +119,7 @@ export function createMockProvider(seed = 1, defaults: Partial<Profile> = {}) {
     return s;
   };
 
-  const plan = (
-    s: ProviderState,
-    body: { messages?: unknown; tools?: unknown[]; max_tokens?: number; max_completion_tokens?: number; tool_choice?: unknown },
-    toolName: (t: unknown) => string,
-  ): Plan => {
+  const plan = (s: ProviderState, body: MockBody, toolName: (t: unknown) => string): Plan => {
     const inputTokens = Math.ceil(JSON.stringify(body.messages ?? []).length / 4);
     const max = body.max_completion_tokens ?? body.max_tokens ?? Infinity;
     const n = Math.min(s.profile.outputTokens, max);
@@ -280,7 +290,7 @@ export function createMockProvider(seed = 1, defaults: Partial<Profile> = {}) {
 
   app.post("/:provider/v1/chat/completions", async (c) => {
     const s = state(c.req.param("provider"));
-    const body = await c.req.json();
+    const body = await c.req.json<MockBody>();
     s.requests++;
     s.lastBody = body;
     s.lastHeaders = Object.fromEntries(c.req.raw.headers);
@@ -344,7 +354,7 @@ export function createMockProvider(seed = 1, defaults: Partial<Profile> = {}) {
 
   app.post("/:provider/v1/messages", async (c) => {
     const s = state(c.req.param("provider"));
-    const body = await c.req.json();
+    const body = await c.req.json<MockBody>();
     s.requests++;
     s.lastBody = body;
     s.lastHeaders = Object.fromEntries(c.req.raw.headers);

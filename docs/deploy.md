@@ -1,6 +1,6 @@
 # Deploy
 
-1. Create a Postgres 18 database and run `DATABASE_URL=... pnpm migrate` against it.
+1. Create a Postgres 18 or 19 database and run `DATABASE_URL=... pnpm migrate` against it.
 2. Create a Hyperdrive config for it with query caching off, and put its id in `wrangler.jsonc`.
 3. Create the queue: `pnpm wrangler queues create llm-gateway-settle`.
 4. Run `pnpm run deploy`. It deploys the mock provider, then the gateway.

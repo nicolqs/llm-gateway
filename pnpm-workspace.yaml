@@ -1,5 +1,3 @@
-minimumReleaseAgeExclude:
-  - openai@7.74.1
 allowBuilds:
   esbuild: false
   workerd: false

@@ -200,7 +200,7 @@ Dashboards: `docker compose up -d grafana`, then http://localhost:3300. They are
 
 ## What it does not do
 
-- **Real providers are untested.** The OpenAI and Anthropic endpoints are wired and turn on with their keys, but neither has ever been called.
+- **Real providers are barely tested.** `openai/gpt-6-luna` passed six short requests from a local gateway ([results](docs/benchmarks.md#real-model-check)). The Anthropic endpoint has never been called.
 - **One object serves everything.** Enough for a project like this. [scaling.md](docs/scaling.md) has the way out.
 - **Chat only.** No embeddings, images or batch.
 
