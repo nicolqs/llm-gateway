@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llm-gateway diagrams</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --fg: #1b2330; --dim: #5a6678; --line: #d5dbe5; --link: #0b6e4f; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #020617; --fg: #e8edf5; --dim: #94a3b8; --line: #263247; --link: #34d399; } }
+  body { margin: 0 auto; max-width: 1080px; padding: 48px 20px; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+  h1 { margin: 0; font-size: 28px; }
+  p { margin: 8px 0 32px; color: var(--dim); }
+  a { color: var(--link); }
+  main { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  main a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; text-decoration: none; }
+  main a:hover, main a:focus-visible { border-color: var(--link); }
+  img { display: block; width: 100%; height: 360px; object-fit: cover; object-position: top; }
+  span { display: block; padding: 12px 16px; border-top: 1px solid var(--line); font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>llm-gateway</h1>
+<p>Interactive diagrams of an LLM gateway built to learn how they work. <a href="https://github.com/nicolqs/llm-gateway">Code and docs on GitHub</a></p>
+<main>
+  <a href="architecture.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/architecture-dark.png"><img src="img/architecture-light.png" alt="Architecture diagram"></picture><span>How a request travels</span></a>
+  <a href="request-sequence.html"><picture><source media="(prefers-color-scheme: dark)" srcset="img/request-sequence-dark.png"><img src="img/request-sequence-light.png" alt="Request sequence diagram"></picture><span>One request, step by step</span></a>
+</main>
+</body>
+</html>

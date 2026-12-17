@@ -70,7 +70,7 @@ The same steps with a provider that fails:
   </picture>
 </a>
 
-Click a diagram to open it full size.
+Click a diagram to open it full size, or explore the [interactive versions](https://nicolqs.github.io/llm-gateway/).
 
 ## The interesting problems
 
