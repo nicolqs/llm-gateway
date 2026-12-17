@@ -11,8 +11,6 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      DATABASE_URL: postgres://gateway:gateway@localhost:5432/gateway
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -33,4 +31,4 @@ jobs:
           export GATEWAY_KEY=$(node scripts/seed.ts evals | jq -r .apiKey)
           EVAL_MIN_PASS=0 EVAL_OUT=/tmp/scores.json pnpm evals
       - if: failure()
-        run: cat wrangler.log
+        run: cat wrangler.log || true
