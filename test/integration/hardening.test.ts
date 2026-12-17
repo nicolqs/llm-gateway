@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { endpoints } from "../../config/endpoints.ts";
 import { createAccount, createApiKey } from "../../src/auth.ts";
 import { providerCost } from "../../src/billing/pricing.ts";
+import { countTokens, loadTokenizers } from "../../src/gateway/tokenizer.ts";
 import { BodyBudget } from "../../src/limits/bodybytes.ts";
 import { type Harness, mockEndpoint, readSse, startHarness, user } from "../helpers.ts";
 
@@ -156,4 +157,10 @@ test("cache writes are charged at their own price, and the real endpoints have o
   const p = { version: "v", inputPerM: 100_000, outputPerM: 0, cachedInputPerM: 10_000, cacheWritePerM: 125_000 };
   expect(providerCost(p, { inputTokens: 1000, cachedInputTokens: 200, cacheWriteTokens: 400, outputTokens: 0 })).toBe(40 + 2 + 50);
   for (const e of endpoints("")) if ("apiKeyEnv" in e) expect(e.pricing.cacheWritePerM).toBe(e.pricing.inputPerM * 1.25);
+});
+
+test("a cut gpt-6-luna stream is counted with its tokenizer, not by text length", async () => {
+  const luna = endpoints("").find((e) => e.id === "openai/gpt-6-luna")!;
+  await loadTokenizers([luna]);
+  expect(countTokens(luna, "1 2 3 4 5 6 7 8 ")).toBe(16);
 });

@@ -103,6 +103,7 @@ export const endpoints = (mockUrl: string) =>
       },
       // It can think for a long time before the first token.
       timeouts: { firstTokenMs: 90_000, attemptMs: 120_000, stallMs: 60_000 },
+      tokenizer: "o200k_base",
     },
     {
       id: "anthropic/claude-opus-5-5",
