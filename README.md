@@ -48,7 +48,7 @@ curl -s localhost:8787/v1/generations/<id> -H "authorization: Bearer $KEY" | jq
 
 ## How a request travels
 
-<a href="docs/architecture.html">
+<a href="docs/img/architecture-light.png?raw=true">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/architecture-dark.png">
     <img alt="Architecture: a Worker forwards every request to one Durable Object, which admits, routes, dispatches and settles it. Postgres holds the money, a queue holds charges that could not be written." src="docs/img/architecture-light.png">
@@ -63,14 +63,14 @@ curl -s localhost:8787/v1/generations/<id> -H "authorization: Bearer $KEY" | jq
 
 The same steps with a provider that fails:
 
-<a href="docs/request-sequence.html">
+<a href="docs/img/request-sequence-light.png?raw=true">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/request-sequence-dark.png">
     <img alt="Sequence of one streamed request: the first provider fails before its first token, the second one answers, and the client sees one normal stream." src="docs/img/request-sequence-light.png">
   </picture>
 </a>
 
-Interactive versions, to open in a browser after cloning: [docs/architecture.html](docs/architecture.html) and [docs/request-sequence.html](docs/request-sequence.html).
+Click a diagram to open it full size.
 
 ## The interesting problems
 

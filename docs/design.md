@@ -20,7 +20,7 @@
 
 ## Architecture
 
-Diagrams: [container view](architecture.html), [request sequence](request-sequence.html).
+Diagrams: [container view](img/architecture-light.png?raw=true), [request sequence](img/request-sequence-light.png?raw=true). Interactive versions, to open in a browser after cloning: `docs/architecture.html`, `docs/request-sequence.html`.
 
 ```
 client → Worker (forwards) → Durable Object "main" (region hint enam)
