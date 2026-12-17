@@ -1,6 +1,10 @@
 # llm-gateway
 
+[![ci](https://github.com/nicolqs/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolqs/llm-gateway/actions/workflows/ci.yml)
+
 A personal project to understand how LLM gateways work, by building one.
+
+**[Interactive diagrams](https://nicolqs.github.io/llm-gateway/)** · [Design](docs/design.md) · [API](docs/api.md) · [Benchmarks](docs/benchmarks.md)
 
 Services like OpenRouter put one API in front of many model providers. It looks like a proxy. Then the questions start. Which provider gets the request? What if it dies halfway through an answer? Who pays for half an answer? How do you stop two parallel requests from spending the same dollar?
 
