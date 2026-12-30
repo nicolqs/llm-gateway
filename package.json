@@ -4,16 +4,16 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.15.0",
+      "version": "26.15.1",
       "onFail": "download"
     }
   },
   "engines": {
-    "node": ">=26.15.0"
+    "node": ">=26.15.1"
   },
   "scripts": {
     "dev": "docker compose up -d --wait postgres && node scripts/migrate.ts && wrangler dev -c wrangler.jsonc -c llm-mock-provider/wrangler.jsonc --port 8787 --var ADMIN_TOKEN:dev-admin-token",
@@ -38,21 +38,21 @@
     "load": "docker compose run --rm -e API_KEY -e API_KEYS -e MODE -e SCENARIO -e PEAK_VUS -e HOLD k6 run /load/streaming.js"
   },
   "dependencies": {
-    "effect": "^4.2.1",
-    "hono": "^5.0.3",
+    "effect": "^4.2.2",
+    "hono": "^5.0.6",
     "js-tiktoken": "^1.0.21",
-    "postgres": "^4.3.0",
+    "postgres": "^4.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
-    "@cloudflare/workers-types": "^5.20261214.1",
-    "@hono/node-server": "^2.1.13",
+    "@biomejs/biome": "^2.6.12",
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "@hono/node-server": "^2.2.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "openai": "7.75.0",
-    "typescript": "^7.0.2",
+    "openai": "7.82.1",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.177.0"
   }
 }
